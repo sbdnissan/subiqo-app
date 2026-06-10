@@ -47,14 +47,17 @@ async def lifespan(app: FastAPI):
     
     This replaces the deprecated @app.on_event("startup") pattern.
     """
-    # Startup: Initialize database
-    print("Starting Subiqo API...")
-    try:
-        init_db()
-        print("Database initialized successfully")
-    except Exception as e:
-        print(f"Database initialization warning: {e}")
-        # Don't prevent app from starting - tables may already exist
+    # Startup: Initialize database (local development only)
+    if os.getenv("VERCEL") is None:
+        print("Starting Subiqo API...")
+        try:
+            init_db()
+            print("Database initialized successfully")
+        except Exception as e:
+            print(f"Database initialization warning: {e}")
+            # Don't prevent app from starting - tables may already exist
+    else:
+        print("Starting Subiqo API (Vercel serverless — skipping DB init)")
     
     yield  # Application is running
     
