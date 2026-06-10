@@ -12,7 +12,7 @@ Database + Auth          →  Supabase (Managed PostgreSQL)
 
 ## Pre-Deployment
 
-- [ ] Test frontend builds successfully: `npm run build`
+- [ ] Test frontend builds successfully: `cd frontend && npm run build`
 - [ ] Test backend starts locally: `cd backend && uvicorn main:app --reload`
 - [ ] Verify all API endpoints work locally via http://127.0.0.1:8000/docs
 - [ ] Confirm `.env` files are NOT committed (check `.gitignore`)
@@ -61,7 +61,7 @@ Set these in Render → Environment:
 2. Import your GitHub repository
 3. Configure:
    - **Framework Preset:** Vite
-   - **Root Directory:** `/` (project root)
+   - **Root Directory:** `frontend`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
 

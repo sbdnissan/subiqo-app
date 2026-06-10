@@ -16,9 +16,12 @@ lerna-debug.log*
 # ───────────────────────────────────────────────────────────────
 # FRONTEND DEPENDENCIES & BUILD OUTPUT
 # ───────────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/build/
 node_modules/
 dist/
-dist-ssr/
 build/
 
 # ───────────────────────────────────────────────────────────────
@@ -26,6 +29,7 @@ build/
 # ───────────────────────────────────────────────────────────────
 backend/venv/
 backend/.venv/
+backend/__pycache__/
 venv/
 .venv/
 __pycache__/
@@ -45,6 +49,8 @@ __pycache__/
 .env.*.local
 backend/.env
 frontend/.env
+frontend/.env.local
+frontend/.env.*.local
 *.env.local
 
 # ───────────────────────────────────────────────────────────────
@@ -76,3 +82,5 @@ $RECYCLE.BIN/
 *.local
 .cache/
 .eslintcache
+frontend/.vite/
+.vite/

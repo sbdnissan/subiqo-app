@@ -19,7 +19,6 @@ load_dotenv()
 
 # Database connection parameters from environment
 DATABASE_URL = os.getenv("DATABASE_URL")
-DATABASE_PWD = os.getenv("DATABASE_PWD")
 
 
 def get_connection():
