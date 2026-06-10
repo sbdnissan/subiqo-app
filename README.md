@@ -86,51 +86,54 @@ Built as a full-stack application with a React frontend and FastAPI backend, con
 
 ```
 subiqo-app/
-├── index.html                  # Vite entry HTML
-├── package.json                # Frontend dependencies
-├── vite.config.ts              # Vite configuration
-├── tsconfig.json               # TypeScript configuration
-├── tailwind.config.js          # Tailwind CSS configuration
+├── frontend/                   # React frontend
+│   ├── index.html              # Vite entry HTML
+│   ├── package.json            # Frontend dependencies
+│   ├── vite.config.ts          # Vite configuration
+│   ├── tsconfig.json           # TypeScript configuration
+│   ├── tailwind.config.js      # Tailwind CSS configuration
+│   ├── .env.example            # Frontend environment variable template
+│   │
+│   ├── public/
+│   │   ├── favicon.svg
+│   │   └── icons.svg
+│   │
+│   └── src/                    # React source code
+│       ├── main.tsx            # Application entry point
+│       ├── App.tsx             # Centralized state + routing
+│       ├── types.ts            # TypeScript interfaces
+│       ├── components/
+│       │   ├── layout/         # Navbar, Footer
+│       │   └── ui/             # FormSection, IconButton, ThreeDButton
+│       └── pages/
+│           ├── LandingPage.tsx
+│           ├── SignupPage.tsx
+│           ├── LoginPage.tsx
+│           ├── SubscriptionPage.tsx
+│           ├── FinancialPage.tsx
+│           ├── ReviewPage.tsx
+│           └── ResultPage.tsx
+│
+├── backend/                    # FastAPI backend
+│   ├── main.py                 # Application entry point
+│   ├── auth.py                 # Authentication router
+│   ├── assessment.py           # Assessment router + calculation logic
+│   ├── database.py             # Database connection + initialization
+│   ├── models.py               # Pydantic models
+│   ├── schemas.py              # Database schema helpers
+│   ├── requirements.txt        # Python dependencies
+│   ├── Procfile                # Render deployment config
+│   ├── .env.example            # Backend environment variable template
+│   └── sql/
+│       ├── create_profiles_table.sql
+│       ├── create_assessments_table.sql
+│       ├── create_profile_trigger_function.sql
+│       ├── create_profile_trigger.sql
+│       └── create_rls_policies.sql
+│
 ├── vercel.json                 # Vercel deployment config (SPA rewrites)
-├── .env.example                # Frontend environment variable template
 ├── DEPLOYMENT.md               # Deployment checklist
-│
-├── public/
-│   ├── favicon.svg
-│   └── icons.svg
-│
-├── src/                        # React frontend
-│   ├── main.tsx                # Application entry point
-│   ├── App.tsx                 # Centralized state + routing
-│   ├── types.ts                # TypeScript interfaces
-│   ├── components/
-│   │   ├── layout/             # Navbar, Footer
-│   │   └── ui/                 # FormSection, IconButton, ThreeDButton
-│   └── pages/
-│       ├── LandingPage.tsx
-│       ├── SignupPage.tsx
-│       ├── LoginPage.tsx
-│       ├── SubscriptionPage.tsx
-│       ├── FinancialPage.tsx
-│       ├── ReviewPage.tsx
-│       └── ResultPage.tsx
-│
-└── backend/                    # FastAPI backend
-    ├── main.py                 # Application entry point
-    ├── auth.py                 # Authentication router
-    ├── assessment.py           # Assessment router + calculation logic
-    ├── database.py             # Database connection + initialization
-    ├── models.py               # Pydantic models
-    ├── schemas.py              # Database schema helpers
-    ├── requirements.txt        # Python dependencies
-    ├── Procfile                # Render deployment config
-    ├── .env.example            # Backend environment variable template
-    └── sql/
-        ├── create_profiles_table.sql
-        ├── create_assessments_table.sql
-        ├── create_profile_trigger_function.sql
-        ├── create_profile_trigger.sql
-        └── create_rls_policies.sql
+└── README.md
 ```
 
 ---
@@ -154,11 +157,11 @@ cd subiqo-app
 
 ## Environment Variables
 
-### Frontend (`.env` at project root)
+### Frontend (`frontend/.env`)
 
 Copy the example file:
 ```bash
-cp .env.example .env
+cp frontend/.env.example frontend/.env
 ```
 
 | Variable | Description | Default |
@@ -211,7 +214,8 @@ API documentation is available at `http://127.0.0.1:8000/docs`.
 ### Frontend
 
 ```bash
-# In a new terminal, from the project root
+# In a new terminal, navigate to the frontend directory
+cd frontend
 npm install
 npm run dev
 ```
@@ -318,7 +322,7 @@ curl -X POST http://127.0.0.1:8000/assessments \
 2. Import your GitHub repository
 3. Configure:
    - **Framework Preset:** Vite
-   - **Root Directory:** `/`
+   - **Root Directory:** `frontend`
 4. Add environment variable: `VITE_API_URL=https://your-backend.onrender.com`
 5. Deploy
 
