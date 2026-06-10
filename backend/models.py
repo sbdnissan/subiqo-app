@@ -7,7 +7,7 @@ Defines the data schemas used by the API endpoints:
 - Decision response model matching frontend types
 """
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
 
 # ─────────────────────────────────────────────────────────────
