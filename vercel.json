@@ -16,8 +16,10 @@
   "routes": [
     { "src": "/health", "dest": "api/index.py" },
     { "src": "/auth/(.*)", "dest": "api/index.py" },
+    { "src": "/assessments", "dest": "api/index.py" },
     { "src": "/assessments/(.*)", "dest": "api/index.py" },
+    { "src": "/assets/(.*)", "dest": "/frontend/assets/$1" },
     { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    { "src": "/(.*)", "dest": "/frontend/index.html" }
   ]
 }

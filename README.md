@@ -40,8 +40,8 @@ Built as a full-stack application with a React frontend and FastAPI backend, con
 ### Backend
 | Technology | Purpose |
 |------------|---------|
-| FastAPI | Python web framework |
-| Uvicorn | ASGI server |
+| FastAPI | Python web framework (Vercel Serverless Functions) |
+| Uvicorn | ASGI server (local development) |
 | psycopg2 | PostgreSQL driver |
 | Pydantic | Request/response validation |
 | python-dotenv | Environment variable management |
@@ -57,25 +57,28 @@ Built as a full-stack application with a React frontend and FastAPI backend, con
 ## Architecture
 
 ```
-┌─────────────────┐         ┌─────────────────┐         ┌─────────────────┐
-│                 │  REST   │                 │  SQL    │                 │
-│     React       │ ──────▶ │    FastAPI       │ ──────▶ │   Supabase      │
-│    Frontend     │  API    │    Backend       │  Conn   │   PostgreSQL    │
-│                 │ ◀────── │                 │ ◀────── │                 │
-└─────────────────┘         └─────────────────┘         └─────────────────┘
-      Vite + TS              Python + Uvicorn            Database + Auth
-                                 │
-                                 ▼
-                          ┌─────────────────┐
-                          │  Supabase Auth   │
-                          │  REST API        │
-                          │  (Token Verify)  │
-                          └─────────────────┘
+┌─────────────────────────── Vercel ──────────────────────────┐
+│                                                             │
+│  ┌─────────────────┐         ┌─────────────────┐           │
+│  │                 │  REST   │                 │           │
+│  │     React       │ ──────▶ │    FastAPI       │           │
+│  │    Frontend     │  API    │  (Serverless Fn) │           │
+│  │  (Static Site)  │ ◀────── │                 │           │
+│  └─────────────────┘         └────────┬────────┘           │
+│                                       │                    │
+└───────────────────────────────────────┼────────────────────┘
+                                        │ SQL / REST
+                                        ▼
+                               ┌─────────────────┐
+                               │    Supabase      │
+                               │  PostgreSQL +    │
+                               │  Auth (JWT)      │
+                               └─────────────────┘
 ```
 
 **Data Flow:**
-1. User interacts with React frontend (Vite dev server or Vercel static hosting)
-2. Frontend sends API requests with Bearer token to FastAPI backend
+1. User interacts with React frontend (Vite dev server locally or Vercel static hosting in production)
+2. Frontend sends API requests with Bearer token to FastAPI backend (Vercel Serverless Functions)
 3. Backend verifies auth tokens via Supabase Auth REST API
 4. Backend executes SQL queries against Supabase PostgreSQL
 5. Responses return calculated assessment results to the frontend
@@ -86,9 +89,13 @@ Built as a full-stack application with a React frontend and FastAPI backend, con
 
 ```
 subiqo-app/
+├── api/                        # Vercel serverless functions
+│   └── index.py                # FastAPI app entry point for Vercel
+│
 ├── frontend/                   # React frontend
 │   ├── index.html              # Vite entry HTML
 │   ├── package.json            # Frontend dependencies
+│   ├── vercel.json             # Frontend SPA rewrite config
 │   ├── vite.config.ts          # Vite configuration
 │   ├── tsconfig.json           # TypeScript configuration
 │   ├── tailwind.config.js      # Tailwind CSS configuration
@@ -114,7 +121,7 @@ subiqo-app/
 │           ├── ReviewPage.tsx
 │           └── ResultPage.tsx
 │
-├── backend/                    # FastAPI backend
+├── backend/                    # FastAPI backend source
 │   ├── main.py                 # Application entry point
 │   ├── auth.py                 # Authentication router
 │   ├── assessment.py           # Assessment router + calculation logic
@@ -122,7 +129,6 @@ subiqo-app/
 │   ├── models.py               # Pydantic models
 │   ├── schemas.py              # Database schema helpers
 │   ├── requirements.txt        # Python dependencies
-│   ├── Procfile                # Render deployment config
 │   ├── .env.example            # Backend environment variable template
 │   └── sql/
 │       ├── create_profiles_table.sql
@@ -131,7 +137,8 @@ subiqo-app/
 │       ├── create_profile_trigger.sql
 │       └── create_rls_policies.sql
 │
-├── vercel.json                 # Vercel deployment config (SPA rewrites)
+├── vercel.json                 # Vercel monorepo deployment config (frontend + API)
+├── requirements.txt            # Root Python dependencies for Vercel serverless
 ├── DEPLOYMENT.md               # Deployment checklist
 └── README.md
 ```
@@ -301,30 +308,25 @@ curl -X POST http://127.0.0.1:8000/assessments \
 | Component | Platform | Purpose |
 |-----------|----------|---------|
 | Frontend | **Vercel** | Static site hosting (React + Vite) |
-| Backend | **Render** | Web service (FastAPI + Uvicorn) |
+| Backend | **Vercel** | Serverless Functions (FastAPI + Python) |
 | Database | **Supabase** | Managed PostgreSQL + Auth |
 
-### Deploy Backend to Render
+### Deploy to Vercel
+
+The entire application (frontend + backend) is deployed as a single Vercel project. The root `vercel.json` configures both the static frontend build and the Python serverless API routes.
 
 1. Push code to GitHub
-2. Go to [render.com](https://render.com) → New → Web Service
-3. Connect your GitHub repository
-4. Configure:
-   - **Root Directory:** `backend`
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
-5. Add environment variables: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`
-6. After frontend deployment, add `ALLOWED_ORIGINS=https://your-vercel-app.vercel.app`
-
-### Deploy Frontend to Vercel
-
-1. Go to [vercel.com](https://vercel.com) → Add New → Project
-2. Import your GitHub repository
-3. Configure:
-   - **Framework Preset:** Vite
-   - **Root Directory:** `frontend`
-4. Add environment variable: `VITE_API_URL=https://your-backend.onrender.com`
-5. Deploy
+2. Go to [vercel.com](https://vercel.com) → Add New → Project
+3. Import your GitHub repository
+4. Vercel auto-detects the monorepo configuration from the root `vercel.json`:
+   - **Frontend** is built via `@vercel/static-build` (Vite)
+   - **Backend API** runs as `@vercel/python` serverless functions (`api/index.py`)
+5. Add environment variables in Vercel project settings:
+   - `DATABASE_URL` — Supabase PostgreSQL connection string
+   - `SUPABASE_URL` — Supabase project URL
+   - `SUPABASE_ANON_KEY` — Supabase anonymous key
+   - `VITE_API_URL` — Leave empty for production (frontend calls same-origin API)
+6. Deploy
 
 For a detailed step-by-step checklist, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
@@ -345,7 +347,7 @@ This project was developed as part of **BUS4012** (Assessment 3) at university. 
 - Database design with PostgreSQL (Supabase)
 - Authentication and authorization with JWT tokens
 - Row Level Security (RLS) for multi-tenant data isolation
-- Cloud deployment on Vercel and Render
+- Cloud deployment on Vercel (serverless functions)
 - Environment variable management for security
 - Responsive UI design with Tailwind CSS
 
